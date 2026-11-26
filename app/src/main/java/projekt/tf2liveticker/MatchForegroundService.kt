@@ -1,5 +1,6 @@
 package projekt.tf2liveticker
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.Service
 import android.content.Intent
@@ -17,6 +18,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projekt.tf2liveticker.alarm_manager.AlarmReceiver
+import projekt.tf2liveticker.alarm_manager.AlarmScheduler
 import projekt.tf2liveticker.helper_classes.NotificationHelper
 
 
@@ -28,12 +30,8 @@ class MatchForegroundService()
 
     override fun onBind(p0: Intent?): IBinder? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        //createNotificationChannel()
-    }
 
-
+    @SuppressLint("ScheduleExactAlarm")
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onStartCommand(
         intent: Intent?,
@@ -54,20 +52,23 @@ class MatchForegroundService()
 
                 val repository = MatchRepository()
                 var matchesToUpdate = storageRepository.getActiveMatches()
-                while (matchesToUpdate.isNotEmpty()) {
+                //while (matchesToUpdate.isNotEmpty()) {
                     matchesToUpdate.forEach {
-
                         if (it.selected) {
                             repository.refreshResults(it, applicationContext)
                             storageRepository.updateMatch(it)
-
                         }
                     }
-                    withContext(Dispatchers.IO) {
-                        Thread.sleep(MinuteToMS.MINUTE_01)
-                    }
-                    matchesToUpdate = storageRepository.getActiveMatches()
+                if (matchesToUpdate.isNotEmpty()) {
+                    AlarmScheduler().scheduleForegroundWakeup(
+                        applicationContext,
+                        System.currentTimeMillis() + MinuteToMS.MINUTE_01)
                 }
+//                    withContext(Dispatchers.IO) {
+//                        Thread.sleep(MinuteToMS.MINUTE_01)
+//                    }
+                    //matchesToUpdate = storageRepository.getActiveMatches()
+                //}
                 ListenableWorker.Result.success()
 
 
