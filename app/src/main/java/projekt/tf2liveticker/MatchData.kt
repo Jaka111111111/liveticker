@@ -21,20 +21,22 @@ class MatchData(
     val team1data: TeamData = TeamData(id = match.clan1.id),
     val team2data: TeamData = TeamData(id = match.clan2.id),
     var selected: Boolean = false,
-    var matchEnded: Boolean = false,
     var dateString: String = "",
     var mapTiesAllowed: Boolean = true,
     var matchTiesAllowed: Boolean = true,
     var mapEndedReason: String = "",
     var mapsPlayed: Int = 0,
+    var matchState: MatchState = MatchState.WAITING,
     var participatingPlayers: ArrayList<PlayerLog> = ArrayList<PlayerLog>()
 ) {
     var observableSelected by mutableStateOf(false)
     var mutableMapDataList = mutableListOf<MapData>()
 
-    fun matchStarted(): Boolean {
-        return (System.currentTimeMillis() > match.time*1000)
+    fun matchOnGoing(): Boolean {
+        return (System.currentTimeMillis() > match.time * 1000) &&
+                (matchState != MatchState.ENDED && matchState != MatchState.CANCELLED)
     }
+
     fun logIDNotInUse(LogID: Int): Boolean {
         if (mutableMapDataList.isEmpty()) {
             return true
@@ -54,6 +56,7 @@ class MatchData(
         }
         return this.dateString
     }
+
     fun getLatestMap(): MapData {
         if (mutableMapDataList.isEmpty()) {
             mutableMapDataList.add(MapData())
@@ -66,8 +69,7 @@ class MatchData(
     fun mapInfoStringBuilder(mapData: MapData = getLatestMap()) {
         if (mapData.logID == 0) {
             mapData.infoString = "Looking for log for map " + mutableMapDataList.size + "..."
-        }
-        else {
+        } else {
             val minutes = if (mapData.length / 60 < 10) {
                 "0"
             } else {
@@ -103,16 +105,25 @@ class MatchData(
                 })
             val mapInfo = " on " + mapData.name + " after " + minutes + ":" + seconds
 
-            mapData.infoString = "$mapScore$mapInfo" + if(mapData.mapEnded) {"\n"} else {""}
+            mapData.infoString = "$mapScore$mapInfo" + if (mapData.mapEnded) {
+                "\n"
+            } else {
+                ""
+            }
         }
     }
 
 
     fun matchInfoStringBuilder(): String {
         var matchInfo = ""
-        mutableMapDataList.forEach {
-            mapInfoStringBuilder(it)
-            matchInfo += it.infoString
+        if (matchState == MatchState.CANCELLED) {
+            matchInfo = "No log found 30 minutes after supposed match start.\nIM GIVING UP IDGAF"
+        }
+        else {
+            mutableMapDataList.forEach {
+                mapInfoStringBuilder(it)
+                matchInfo += it.infoString
+            }
         }
         return matchInfo
     }
@@ -181,32 +192,32 @@ class MatchData(
     fun buildNotification(context: Context) {
         NotificationHelper.showMatchNotification(
             context = context,
-            title = if (matchEnded) {
+            title = if (matchState == MatchState.ENDED) {
                 "${match.clan1.name} vs ${match.clan2.name} concluded! \n $team1score - $team2score"
             } else {
                 "${match.clan1.name} vs ${match.clan2.name} \n $team1score - $team2score"
             },
             message = matchInfoStringBuilder(),
             notificationId = match.id,
-            onGoing = !matchEnded
+            onGoing = (matchState == MatchState.STARTED)
         )
     }
 
     fun updateTeamForColor(color: String, mapData: MapData) {
         if (color == "red") {
             if (this.team1data.id == mapData.redTeamID) {
-                this.team1score ++
+                this.team1score++
                 mapData.winner = this.match.clan1.name
             } else {
-                this.team2score ++
+                this.team2score++
                 mapData.winner = this.match.clan2.name
             }
         } else {
             if (this.team1data.id == mapData.blueTeamID) {
-                this.team1score ++
+                this.team1score++
                 mapData.winner = this.match.clan1.name
             } else {
-                this.team2score ++
+                this.team2score++
                 mapData.winner = this.match.clan1.name
             }
         }
@@ -228,23 +239,23 @@ class MatchData(
         if (team1score == mapsNeededToWin
             || team2score == mapsNeededToWin
         ) {
-            matchEnded = true
+            matchState = MatchState.ENDED
         }
 
         if (this.matchTiesAllowed && mapsPlayed == bestOf) {
-            matchEnded = true
+            matchState = MatchState.ENDED
         }
 
         buildNotification(context)
 
-        if (!matchEnded) {
+        if (matchState == MatchState.STARTED) {
             mutableMapDataList.add(MapData())
         }
 
     }
 
     fun getRandomParticipant(): PlayerLog {
-        return participatingPlayers[Random.nextInt(participatingPlayers.size-1)]
+        return participatingPlayers[Random.nextInt(participatingPlayers.size - 1)]
     }
 
     fun getPlayerCombinationFromTeams(): List<PlayerLog> {

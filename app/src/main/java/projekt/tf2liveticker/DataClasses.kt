@@ -4,12 +4,14 @@ import kotlinx.serialization.Serializable
 import kotlin.Int
 
 object MinuteToMS {
-    const val MINUTES_30: Long = 1800000
-    const val MINUTES_10: Long = 600000
-    const val MINUTES_05: Long = 300000
-    const val MINUTE_01: Long = 60000
     const val SECONDS_30: Long = 30000
     const val SECONDS_60: Long = 60000
+    const val MINUTE_01: Long = 60000
+    const val MINUTE_02: Long = 120000
+    const val MINUTE_03: Long = 180000
+    const val MINUTES_05: Long = 300000
+    const val MINUTES_10: Long = 600000
+    const val MINUTES_30: Long = 1800000
 }
 
 object SecToMinute {
@@ -76,8 +78,47 @@ data class MapData(
     var winner: String = "",
     var lastUpdated: Long = 0,
     var infoString: String = "",
-    var mapConsidered: Boolean = false
-)
+    var mapConsidered: Boolean = false,
+    var gameMode: GameMode = GameMode.NONE
+) {
+    fun setGameMode() {
+        val type = name.split("_")[0]
+        if (type == "koth") {
+            gameMode = GameMode.KOTH
+        }
+        if (type == "cp") {
+            gameMode = GameMode.CONTROL_POINTS
+        }
+    }
+    fun updateWorthy(): Boolean {
+        if (gameMode == GameMode.CONTROL_POINTS) {
+            if (System.currentTimeMillis() - lastUpdated > MinuteToMS.MINUTE_02) {
+                return true
+            }
+            else {
+                return false
+            }
+        }
+        else {
+            if (System.currentTimeMillis() - lastUpdated > MinuteToMS.MINUTE_03) {
+                return true
+            }
+            else {
+                return false
+            }
+        }
+    }
+}
+
+enum class GameMode {
+    NONE, CONTROL_POINTS, KOTH;
+}
+
+enum class MatchState {
+    WAITING, STARTED, ENDED, CANCELLED
+}
+
+
 @Serializable
 data class Match(
     val id: Int,

@@ -236,7 +236,7 @@ fun MatchOverview(matchData: MatchData, mainViewModel: MainViewModel) {
         MediumTextWhite(matchData.match.division.name)
         MediumTextWhite(matchData.getDateStringFormatted())
 
-        if (matchData.matchStarted()) {
+        if (matchData.matchOnGoing()) {
             MediumTextWhite(matchData.matchInfoStringBuilder())
         }
 

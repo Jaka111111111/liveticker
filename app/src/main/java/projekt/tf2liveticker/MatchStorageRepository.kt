@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import projekt.tf2liveticker.helper_classes.NotificationHelper
 
 class MatchStorageRepository(
@@ -13,7 +12,7 @@ class MatchStorageRepository(
 
     suspend fun saveMatch(matchData: MatchData) {
         context.matchDataStore.updateData { currentData ->
-            if (currentData.MatchData.any { it.match.id == matchData.match.id}) {
+            if (currentData.MatchData.any { it.match.id == matchData.match.id }) {
                 currentData
             } else {
                 currentData.copy(
@@ -22,7 +21,6 @@ class MatchStorageRepository(
             }
         }
     }
-
 
 
     suspend fun removeMatch(matchId: Int) {
@@ -83,10 +81,9 @@ class MatchStorageRepository(
         var activeMatches = ArrayList<MatchData>()
         d.MatchData.forEach { currentData ->
             if (
-                   currentData.selected
-                &&!currentData.matchEnded)
-            {
-                if (currentData.matchStarted()) {
+                currentData.selected
+            ) {
+                if (currentData.matchOnGoing()) {
                     activeMatches.add(currentData)
                 }
             }
@@ -94,7 +91,7 @@ class MatchStorageRepository(
         return activeMatches
     }
 
-    suspend fun selectMatch (matchData: MatchData) {
+    suspend fun selectMatch(matchData: MatchData) {
         context.matchDataStore.updateData { currentData ->
 
             val updatedList = currentData.MatchData.map { storedMatch ->
@@ -111,13 +108,13 @@ class MatchStorageRepository(
             )
         }
     }
+
     suspend fun updateMatch(updatedMatch: MatchData): Boolean {
         var changed = false
         context.matchDataStore.updateData { currentData ->
             val updatedList = currentData.MatchData.map { storedMatch ->
 
-                if (storedMatch.match.id == updatedMatch.match.id)
-                {
+                if (storedMatch.match.id == updatedMatch.match.id) {
                     if (storedMatch.match.time != updatedMatch.match.time) {
                         changed = true
                     }
@@ -143,8 +140,7 @@ class MatchStorageRepository(
                 if (changed) {
                     matchUpdatedCounter++
                 }
-            }
-            else {
+            } else {
                 saveMatch(MatchData(match = it))
                 matchUpdatedCounter++
             }
@@ -159,6 +155,7 @@ class MatchStorageRepository(
         )
     }
 }
+
 val Context.appStatStore: DataStore<AppSettings> by dataStore(
     fileName = "stats.json",
     serializer = AppStatsSerializer

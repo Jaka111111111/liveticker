@@ -1,12 +1,14 @@
 package projekt.tf2liveticker
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import projekt.tf2liveticker.alarm_manager.AlarmScheduler
 import projekt.tf2liveticker.api_callers.RetrofitEtf2lInstance
 import projekt.tf2liveticker.api_callers.RetrofitLogInstance
+import kotlin.time.Clock
 
-class MatchRepository() {
+class MatchRepository {
 
     var matchDataList: List<MatchData> = emptyList()
         private set
@@ -40,7 +42,6 @@ class MatchRepository() {
             }
             else {
                 if (matchData.logIDNotInUse(randomPlayerRequest.logs.first().id)) {
-
 
                     val latest =
                         RetrofitLogInstance.log_api.getResults(randomPlayerRequest.logs.first().id)
@@ -144,14 +145,16 @@ class MatchRepository() {
 
     suspend fun refreshResults(matchData: MatchData?, context: Context) {
         if (matchData!!.selected) {
-            if (matchData.getLatestMap().logID == 0) {
+            val latest = matchData.getLatestMap()
+            if (latest.logID == 0) {
+                if (System.currentTimeMillis() - matchData.match.time * 1000 > MinuteToMS.MINUTES_30
+                    && matchData.mutableMapDataList.size < 2) {
+                    matchData.matchState = MatchState.CANCELLED
+                }
                 findLiveLog(matchData)
             }
-            val latest = matchData.mutableMapDataList.last()
-            if (latest.logID != 0 && (System.currentTimeMillis() - latest.lastUpdated) > 30000) {
-
+            if (latest.logID != 0 && latest.updateWorthy()) { //&& (System.currentTimeMillis() - latest.lastUpdated) > 30000) {
                 matchData.updateMapScore(context)
-
             }
         }
     }
@@ -180,6 +183,7 @@ class MatchRepository() {
         matchDataList = storageRepository.getAllMatches()
     }
 
+    @SuppressLint("ScheduleExactAlarm")
     fun scheduleMatch(
         context: Context,
         match: Match,
@@ -187,21 +191,9 @@ class MatchRepository() {
 
         var matchTimeMillis = match.time * 1000L
         if (matchTimeMillis < System.currentTimeMillis()) {
-            matchTimeMillis = System.currentTimeMillis()
+            matchTimeMillis = System.currentTimeMillis() + MinuteToMS.MINUTE_01
         }
-
         AlarmScheduler().scheduleMatchAlarm(context, matchTimeMillis)
-
-//        val request = OneTimeWorkRequestBuilder<MatchUpdateWorker>()
-//            .setInitialDelay(delay, TimeUnit.MILLISECONDS) //DELAY
-//            .setInputData(inputData)
-//            .addTag("LiveTicker")
-//            .build()
-//
-//        WorkManager
-//            .getInstance(context)
-//            .enqueueUniqueWork("Match_" + match.id, ExistingWorkPolicy.REPLACE, request)
-
     }
 
     suspend fun getParticipants(matchData: MatchData) {

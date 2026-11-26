@@ -129,7 +129,7 @@ object NotificationHelper {
             .setContentText("Looking through logs and team pages")
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
 }
