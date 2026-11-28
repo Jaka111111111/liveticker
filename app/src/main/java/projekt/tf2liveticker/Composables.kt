@@ -252,6 +252,7 @@ fun MatchOverview(matchData: MatchData, mainViewModel: MainViewModel) {
                     "Ties are not possible"
                 }
             )
+            MediumTextWhite(matchData.match.id.toString())
         }
 
         Button(

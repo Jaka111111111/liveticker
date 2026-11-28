@@ -5,8 +5,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.android.awaitFrame
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
 import okhttp3.internal.platform.PlatformRegistry.applicationContext
 import java.util.concurrent.TimeUnit
@@ -38,7 +36,7 @@ class MatchWorkerManager() {
             }
 
             withContext(Dispatchers.IO) {
-                Thread.sleep(MinuteToMS.MINUTE_01)
+                Thread.sleep(MilliSecondConverter.MINUTE_01)
             }
 
             matchesToUpdate = storageRepository.getActiveMatches()

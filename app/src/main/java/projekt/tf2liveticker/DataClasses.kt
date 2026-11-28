@@ -3,7 +3,7 @@ package projekt.tf2liveticker
 import kotlinx.serialization.Serializable
 import kotlin.Int
 
-object MinuteToMS {
+object MilliSecondConverter {
     const val SECONDS_30: Long = 30000
     const val SECONDS_60: Long = 60000
     const val MINUTE_01: Long = 60000
@@ -12,6 +12,8 @@ object MinuteToMS {
     const val MINUTES_05: Long = 300000
     const val MINUTES_10: Long = 600000
     const val MINUTES_30: Long = 1800000
+
+    const val HOURS_3: Long = 10800000
 }
 
 object SecToMinute {
@@ -31,9 +33,8 @@ data class PlayerLog( //etf2l
 @Serializable
 data class AppSettings(
     val lastUpdated: Long = 0,
-    val followedTeamsID: List<Int> = emptyList()
-//    @Contextual
-//    val workerInfo: ListenableFuture<List<WorkInfo>> = emptyList<WorkInfo>()
+    val followedTeamsID: List<Int> = emptyList(),
+    val updateInterval: Long = MilliSecondConverter.MINUTE_01
 )
 
 @Serializable
@@ -92,7 +93,7 @@ data class MapData(
     }
     fun updateWorthy(): Boolean {
         if (gameMode == GameMode.CONTROL_POINTS) {
-            if (System.currentTimeMillis() - lastUpdated > MinuteToMS.MINUTE_02) {
+            if (System.currentTimeMillis() - lastUpdated > MilliSecondConverter.MINUTE_02) {
                 return true
             }
             else {
@@ -100,7 +101,7 @@ data class MapData(
             }
         }
         else {
-            if (System.currentTimeMillis() - lastUpdated > MinuteToMS.MINUTE_03) {
+            if (System.currentTimeMillis() - lastUpdated > MilliSecondConverter.MINUTE_03) {
                 return true
             }
             else {
