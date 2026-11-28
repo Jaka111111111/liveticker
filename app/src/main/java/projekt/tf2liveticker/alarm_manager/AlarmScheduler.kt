@@ -12,7 +12,7 @@ import androidx.annotation.RequiresPermission
 class AlarmScheduler {
     @SuppressLint("ScheduleExactAlarm")
     @RequiresPermission(value = "android.permission.SCHEDULE_EXACT_ALARM", conditional = true)
-    fun scheduleMatchAlarm(context: Context, triggerAtMillis: Long) {
+    fun scheduleMatchAlarm(context: Context, triggerAtMillis: Long, matchID: Int) {
         val alarmManager =
             context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -20,7 +20,7 @@ class AlarmScheduler {
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            100,
+            matchID,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
