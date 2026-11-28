@@ -123,13 +123,48 @@ object NotificationHelper {
             .notify(notificationId, notification)
     }
 
-    fun showForegroundNotification(context: Context): Notification {
+    fun buildForegroundNotification(context: Context): Notification {
         return NotificationCompat.Builder(context, FOREGROUND_CHANNEL_ID)
             .setContentTitle("TF2 Live Ticker is running...")
-            .setContentText("Looking through logs and team pages")
+            .setContentText("Launching foreground service"
+            )
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
             .build()
     }
+
+    fun updateForegroundNotification(
+        context: Context,
+        notificationId: Int,
+        matchNumber: Int,
+        wakeLockActive: Boolean
+    ) {
+
+        val notification = NotificationCompat.Builder(context, FOREGROUND_CHANNEL_ID)
+            .setContentTitle("TF2 Live Ticker is running...")
+            .setContentText("Looking through logs and team pages for $matchNumber " +
+                    if(matchNumber == 1) {"match"} else {"different matches"} +
+                    if(wakeLockActive) {"\nYour CPU is being held awake"} else {"Your CPU can fall asleep"}
+            )
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setStyle(NotificationCompat.BigTextStyle())
+            .build()
+
+        if (
+            ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        NotificationManagerCompat
+            .from(context)
+            .notify(notificationId, notification)
+    }
+
 }

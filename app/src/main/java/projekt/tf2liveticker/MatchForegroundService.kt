@@ -1,7 +1,6 @@
 package projekt.tf2liveticker
 
 import android.annotation.SuppressLint
-import android.app.Notification
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -17,18 +16,17 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import projekt.tf2liveticker.alarm_manager.AlarmReceiver
-import projekt.tf2liveticker.alarm_manager.AlarmScheduler
 import projekt.tf2liveticker.helper_classes.NotificationHelper
+import projekt.tf2liveticker.helper_classes.WakeLockBuilder
 
 
-class MatchForegroundService()
-    : Service() {
+class MatchForegroundService() : Service() {
 
     private val serviceScope =
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onBind(p0: Intent?): IBinder? = null
+
 
 
     @SuppressLint("ScheduleExactAlarm")
@@ -42,49 +40,63 @@ class MatchForegroundService()
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
-            createNotification(),
+            NotificationHelper.buildForegroundNotification(this),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
 
-        serviceScope.launch {
-            try {
-                val storageRepository = MatchStorageRepository(applicationContext!!)
 
-                val repository = MatchRepository()
-                var matchesToUpdate = storageRepository.getActiveMatches()
-                //while (matchesToUpdate.isNotEmpty()) {
+        val wakeLock = WakeLockBuilder().createWakeLock(
+            MilliSecondConverter.HOURS_3, //hmmm
+            applicationContext)
+
+        serviceScope.launch {
+            val storageRepository = MatchStorageRepository(applicationContext!!)
+            val repository = MatchRepository()
+            var matchesToUpdate = storageRepository.getActiveMatches()
+            try {
+                while (matchesToUpdate.isNotEmpty()) {
+                    wakeLock.acquire(MilliSecondConverter.MINUTE_03)
+                    NotificationHelper.updateForegroundNotification(applicationContext,
+                        NOTIFICATION_ID,
+                        matchesToUpdate.size, wakeLock.isHeld)
+
                     matchesToUpdate.forEach {
                         if (it.selected) {
                             repository.refreshResults(it, applicationContext)
                             storageRepository.updateMatch(it)
+
+                            if (matchesToUpdate.size > 2) {
+                                withContext(Dispatchers.IO) {
+                                    Thread.sleep(MilliSecondConverter.SECONDS_30)
+                                }
+                            }
                         }
                     }
-                if (matchesToUpdate.isNotEmpty()) {
-                    AlarmScheduler().scheduleForegroundWakeup(
-                        applicationContext,
-                        System.currentTimeMillis() + MinuteToMS.MINUTE_01)
+                    Thread.sleep(MilliSecondConverter.MINUTE_01)
+                    matchesToUpdate = storageRepository.getActiveMatches()
+                    wakeLock.release()
                 }
-//                    withContext(Dispatchers.IO) {
-//                        Thread.sleep(MinuteToMS.MINUTE_01)
-//                    }
-                    //matchesToUpdate = storageRepository.getActiveMatches()
-                //}
-                ListenableWorker.Result.success()
-
-
             } catch (e: Exception) {
                 Log.e("MatchService", "Match-Abfrage fehlgeschlagen", e)
+                NotificationHelper.showDebugNotification(
+                    applicationContext, "Error while updating matches",
+                    e.message.toString(), 2
+                )
             } finally {
+//                if (matchesToUpdate.isNotEmpty()) {
+//                    AlarmScheduler().scheduleForegroundWakeup(
+//                        applicationContext,
+//                        System.currentTimeMillis() + MinuteToMS.MINUTE_01
+//                    )
+//                }
+                ListenableWorker.Result.success()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf(startId)
+                wakeLock.release()
             }
         }
 
         return START_NOT_STICKY
-    }
-
-    private fun createNotification(): Notification {
-        return NotificationHelper.showForegroundNotification(this)
     }
 
     override fun onDestroy() {
