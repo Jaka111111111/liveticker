@@ -6,7 +6,9 @@ import android.util.Log
 import projekt.tf2liveticker.alarm_manager.AlarmScheduler
 import projekt.tf2liveticker.api_callers.RetrofitEtf2lInstance
 import projekt.tf2liveticker.api_callers.RetrofitLogInstance
-import kotlin.time.Clock
+import projekt.tf2liveticker.helper_classes.NotificationHelper
+import kotlin.collections.component1
+import kotlin.collections.component2
 
 class MatchRepository {
 
@@ -24,6 +26,22 @@ class MatchRepository {
         return RetrofitLogInstance.log_api.getRecentLogs(list[0].steam?.id64) //+ "," + list[1].steam?.id64)
     }
 
+    fun getPlayersFromLog(latest: LogResponse): List<Player> {
+        val players = latest.players.map { (steam3Id, stats) ->
+
+            Player(
+                steam3Id = steam3Id,
+                name = latest.names[steam3Id] ?: "Unknown",
+                team = stats.team,
+                kills = stats.kills,
+                deaths = stats.deaths,
+                assists = stats.assists,
+                damage = stats.dmg
+            )
+        }
+        return players
+    }
+
     suspend fun findLiveLog(matchData: MatchData) {
 
         if (matchData.mutableMapDataList.last().logID == 0) {
@@ -34,48 +52,22 @@ class MatchRepository {
 
             val randomPlayerRequest = tryRandomCombination(matchData)
 
-            Log.d("findLiveLog", "Ergebnisse: ${randomPlayerRequest.logs.size}")
-            Log.d("findLiveLog", "Ergebnisse: ${randomPlayerRequest}")
-
-            if (randomPlayerRequest.logs.isEmpty()) {
-                findLiveLog(matchData)
-            }
-            else {
-                if (matchData.logIDNotInUse(randomPlayerRequest.logs.first().id)) {
-
+            if (randomPlayerRequest.logs.isNotEmpty()) {
+                if (matchData.logIDNotInUse(randomPlayerRequest.logs.first().id)
+                    && randomPlayerRequest.logs.first().date >= matchData.match.time) {
                     val latest =
                         RetrofitLogInstance.log_api.getResults(randomPlayerRequest.logs.first().id)
-
-                    Log.d(
-                        "findLiveLog",
-                        "Log aktuell genug?: ${(latest.info.date > matchData.match.time)}"
-                    )
-
 
                     var relevantPlayerCounter = 0
 
                     Log.d("findLiveLog", "Ausgewähltes Log: ${latest}")
-                    val players = latest.players.map { (steam3Id, stats) ->
 
-                        Player(
-                            steam3Id = steam3Id,
-                            name = latest.names[steam3Id] ?: "Unknown",
-                            team = stats.team,
-                            kills = stats.kills,
-                            deaths = stats.deaths,
-                            assists = stats.assists,
-                            damage = stats.dmg
-                        )
-                    }
-                    Log.d("findLiveLog", players.size.toString())
-
+                    val players = getPlayersFromLog(latest)
 
                     players.forEach { player -> //extrahieren!!
                         val id = player.steam3Id
 
                         matchData.team1data.players.forEach { //später ändern!!!!
-
-                            Log.d("findLiveLog", "Verglichen mit: $id")
                             val steam = it.steam
                             val s64 = steam?.id64
                             val steam3 = s64?.toLong()
@@ -143,20 +135,31 @@ class MatchRepository {
 
     }
 
-    suspend fun refreshResults(matchData: MatchData?, context: Context) {
+    suspend fun refreshResults(matchData: MatchData?, context: Context): Boolean {
         if (matchData!!.selected) {
-            val latest = matchData.getLatestMap()
-            if (latest.logID == 0) {
-                if (System.currentTimeMillis() - matchData.match.time * 1000 > MinuteToMS.MINUTES_30
-                    && matchData.mutableMapDataList.size < 2) {
-                    matchData.matchState = MatchState.CANCELLED
+            try {
+                val latest = matchData.getLatestMap()
+                if (latest.logID == 0) {
+                    if (System.currentTimeMillis() - matchData.match.time * 1000 > MilliSecondConverter.MINUTES_30
+                        && matchData.mutableMapDataList.size < 2
+                    ) {
+                        matchData.matchState = MatchState.CANCELLED
+                    }
+                    findLiveLog(matchData)
                 }
-                findLiveLog(matchData)
+                if (latest.logID != 0 && latest.updateWorthy()) { //&& (System.currentTimeMillis() - latest.lastUpdated) > 30000) {
+                    matchData.updateMapScore(context)
+                }
             }
-            if (latest.logID != 0 && latest.updateWorthy()) { //&& (System.currentTimeMillis() - latest.lastUpdated) > 30000) {
-                matchData.updateMapScore(context)
+            catch (e: Exception) {
+                Log.d("refreshResults", e.message.toString())
+                NotificationHelper.showDebugNotification(
+                    context, "Error while refreshing map results",
+                    e.message.toString(),2)
+                return false
             }
         }
+        return true
     }
 
     suspend fun getAppStats(context: Context) {
@@ -190,10 +193,10 @@ class MatchRepository {
     ) {
 
         var matchTimeMillis = match.time * 1000L
-        if (matchTimeMillis < System.currentTimeMillis()) {
-            matchTimeMillis = System.currentTimeMillis() + MinuteToMS.MINUTE_01
-        }
-        AlarmScheduler().scheduleMatchAlarm(context, matchTimeMillis)
+//        if (matchTimeMillis < System.currentTimeMillis()) {
+//            matchTimeMillis = System.currentTimeMillis() + MilliSecondConverter.MINUTE_01
+//        }
+        AlarmScheduler().scheduleMatchAlarm(context, matchTimeMillis, match.id)
     }
 
     suspend fun getParticipants(matchData: MatchData) {

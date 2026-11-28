@@ -35,7 +35,7 @@ class MainViewModel : ViewModel() {
     fun applyFilter() {
         var helpList = mutableListOf<MatchData>()
         matchDataList.forEach {
-            if (((!filterBySelected && it.match.time * 1000 + MinuteToMS.MINUTES_30 >= System.currentTimeMillis()) ||
+            if (((!filterBySelected && it.match.time * 1000 + MilliSecondConverter.MINUTES_30 >= System.currentTimeMillis()) ||
                     (filterBySelected && it.observableSelected)) && it.containsFilter(filterByString))
             helpList.add(it)
         }

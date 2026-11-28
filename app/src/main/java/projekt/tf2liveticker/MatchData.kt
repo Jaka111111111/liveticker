@@ -27,6 +27,7 @@ class MatchData(
     var mapEndedReason: String = "",
     var mapsPlayed: Int = 0,
     var matchState: MatchState = MatchState.WAITING,
+    val kothScoreLimit: Int = 3,
     var participatingPlayers: ArrayList<PlayerLog> = ArrayList<PlayerLog>()
 ) {
     var observableSelected by mutableStateOf(false)
@@ -34,6 +35,7 @@ class MatchData(
 
     fun matchOnGoing(): Boolean {
         return (System.currentTimeMillis() > match.time * 1000) &&
+                (System.currentTimeMillis() - match.time * 1000 < MilliSecondConverter.HOURS_3) &&
                 (matchState != MatchState.ENDED && matchState != MatchState.CANCELLED)
     }
 
@@ -118,8 +120,7 @@ class MatchData(
         var matchInfo = ""
         if (matchState == MatchState.CANCELLED) {
             matchInfo = "No log found 30 minutes after supposed match start.\nIM GIVING UP IDGAF"
-        }
-        else {
+        } else {
             mutableMapDataList.forEach {
                 mapInfoStringBuilder(it)
                 matchInfo += it.infoString
@@ -140,9 +141,10 @@ class MatchData(
 
     suspend fun updateMapScore(context: Context) {
 
-        var latestMap = getLatestMap()
+        val latestMap = getLatestMap()
 
         val response = RetrofitLogInstance.log_api.getResults(latestMap.logID)
+
         latestMap.updated = false
         latestMap.lastUpdated = response.info.date * 1000
 
@@ -164,17 +166,22 @@ class MatchData(
         if (latestMap.updated) {
             buildNotification(context)
         }
-
-        if (latestMap.redScore == 5 || latestMap.blueScore == 5) {
+        if (latestMap.gameMode == GameMode.NONE) {
+            latestMap.setGameMode()
+        }
+        if ((latestMap.redScore == 5 || latestMap.blueScore == 5) ||
+            (latestMap.gameMode == GameMode.KOTH
+                    && (latestMap.redScore == kothScoreLimit || latestMap.blueScore == kothScoreLimit))
+        ) {
             latestMap.mapEnded = true
             this.mapEndedReason = "ScoreLimitReached"
         }
 
-        if (System.currentTimeMillis() - latestMap.lastUpdated > MinuteToMS.MINUTES_05) {
+        if (System.currentTimeMillis() - latestMap.lastUpdated > MilliSecondConverter.MINUTES_05) {
             checkRecentLogs()
         }
 
-        if (System.currentTimeMillis() - latestMap.lastUpdated > MinuteToMS.MINUTES_30) {
+        if (System.currentTimeMillis() - latestMap.lastUpdated > MilliSecondConverter.MINUTES_30) {
             latestMap.mapEnded = true
             this.mapEndedReason = "TimeoutReached"
         }
@@ -186,8 +193,8 @@ class MatchData(
                 updateMatchScore(latestMap, context)
             }
         }
-
     }
+
 
     fun buildNotification(context: Context) {
         NotificationHelper.showMatchNotification(

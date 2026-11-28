@@ -10,13 +10,16 @@ import androidx.activity.compose.setContent
 import projekt.tf2liveticker.helper_classes.NotificationHelper
 
 
+var initializedOnAppLaunch = false
+
+val mvm = MainViewModel()
+
 class MainActivity : ComponentActivity() {
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        NotificationHelper.createMatchNotificationChannel(this)
-        NotificationHelper.createDebugNotificationChannel(this)
-        NotificationHelper.createForegroundNotificationChannel(this)
 
         //openAppSettings()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -30,17 +33,22 @@ class MainActivity : ComponentActivity() {
             )
         }
 
+        if (!initializedOnAppLaunch) {
 
-        val mvm = MainViewModel()
-        mvm.getAppStats(applicationContext);
-        mvm.getMatchesFromEtf2l(applicationContext);
+            NotificationHelper.createMatchNotificationChannel(this)
+            NotificationHelper.createDebugNotificationChannel(this)
+            NotificationHelper.createForegroundNotificationChannel(this)
+
+            mvm.getAppStats(applicationContext)
+            mvm.getMatchesFromEtf2l(applicationContext)
+            initializedOnAppLaunch = true
+        }
+
         setContent {
             MatchScreen(mvm)
         }
 
     }
-
-
 
     fun openAppSettings() {
         val packageName = "projekt.tf2liveticker"
