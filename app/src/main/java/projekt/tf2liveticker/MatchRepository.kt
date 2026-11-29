@@ -121,8 +121,22 @@ class MatchRepository {
         val d = Division(9, "hi", 1, 1)
         val ms = emptyList<String>()
         val players = playerIDs.split(",")
-        val m = Match(matchDataList.size, c1, c2, com, d, ms, "1", System.currentTimeMillis() / 1000)
-        val md = MatchData(m, bestOf = 1, mapsNeededToWin = 1, team1data = TeamData(id = 0), team2data = TeamData(id = 1))
+        var time = System.currentTimeMillis() / 1000
+
+        if (players.size > 2) {
+            time =
+                    (players[2].toLong() * MilliSecondConverter.HOURS_1
+                    + System.currentTimeMillis()
+                    ) / 1000
+        }
+        var mapsNeededToWin = 1
+        if (players.size == 4) {
+            mapsNeededToWin = players[3].toInt()
+        }
+
+        val m = Match(matchDataList.size, c1, c2, com, d, ms, "1",
+            time)
+        val md = MatchData(m, bestOf = 1, mapsNeededToWin = mapsNeededToWin, team1data = TeamData(id = 0), team2data = TeamData(id = 1))
         md.selected = true
         md.team1data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[0]), ""))
         md.team2data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[1]), ""))
@@ -144,6 +158,7 @@ class MatchRepository {
                         && matchData.mutableMapDataList.size < 2
                     ) {
                         matchData.matchState = MatchState.CANCELLED
+                        matchData.buildNotification(context)
                     }
                     findLiveLog(matchData)
                 }

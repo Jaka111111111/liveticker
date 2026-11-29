@@ -12,7 +12,7 @@ object MilliSecondConverter {
     const val MINUTES_05: Long = 300000
     const val MINUTES_10: Long = 600000
     const val MINUTES_30: Long = 1800000
-
+    const val HOURS_1: Long = 3600000
     const val HOURS_3: Long = 10800000
 }
 
