@@ -138,7 +138,8 @@ object NotificationHelper {
         context: Context,
         notificationId: Int,
         matchNumber: Int,
-        wakeLockActive: Boolean
+        wakeLockActive: Boolean,
+        updateCounter: Int
     ) {
 
         val notification = NotificationCompat.Builder(context, FOREGROUND_CHANNEL_ID)
@@ -146,6 +147,7 @@ object NotificationHelper {
             .setContentText("Looking through logs and team pages for $matchNumber " +
                     if(matchNumber == 1) {"match"} else {"different matches"} +
                     if(wakeLockActive) {"\nYour CPU is being held awake"} else {"Your CPU can fall asleep"}
+                + "updated $updateCounter times"
             )
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setOngoing(true)

@@ -53,25 +53,29 @@ class MatchForegroundService() : Service() {
             val storageRepository = MatchStorageRepository(applicationContext!!)
             val repository = MatchRepository()
             var matchesToUpdate = storageRepository.getActiveMatches()
+            var updateCounter = 0
             try {
                 while (matchesToUpdate.isNotEmpty()) {
                     wakeLock.acquire(MilliSecondConverter.MINUTE_03)
                     NotificationHelper.updateForegroundNotification(applicationContext,
                         NOTIFICATION_ID,
-                        matchesToUpdate.size, wakeLock.isHeld)
+                        matchesToUpdate.size,
+                        wakeLock.isHeld,
+                        updateCounter)
 
                     matchesToUpdate.forEach {
                         if (it.selected) {
                             repository.refreshResults(it, applicationContext)
                             storageRepository.updateMatch(it)
 
-                            if (matchesToUpdate.size > 2) {
-                                withContext(Dispatchers.IO) {
-                                    Thread.sleep(MilliSecondConverter.SECONDS_30)
-                                }
-                            }
+//                            if (matchesToUpdate.size > 2) {
+//                                withContext(Dispatchers.IO) {
+//                                    Thread.sleep(MilliSecondConverter.SECONDS_30)
+//                                }
+                            //}
                         }
                     }
+                    updateCounter++
                     Thread.sleep(MilliSecondConverter.MINUTE_01)
                     matchesToUpdate = storageRepository.getActiveMatches()
                     wakeLock.release()

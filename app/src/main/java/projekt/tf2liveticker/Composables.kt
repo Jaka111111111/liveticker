@@ -115,7 +115,7 @@ fun MatchScreen(mvm: MainViewModel) {
                 OutlinedTextField(
                     value = playerIDs,
                     onValueChange = { playerIDs = it },
-                    label = { Text("...") },
+                    label = { SmallText("id64,id64,delay,best of") },
                     textStyle = TextStyle(color = ComposableColors.regularText),
                     shape = RoundedCornerShape(12.dp)
                 )
