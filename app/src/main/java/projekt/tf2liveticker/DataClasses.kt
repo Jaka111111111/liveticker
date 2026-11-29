@@ -5,7 +5,6 @@ import kotlin.Int
 
 object MilliSecondConverter {
     const val SECONDS_30: Long = 30000
-    const val SECONDS_60: Long = 60000
     const val MINUTE_01: Long = 60000
     const val MINUTE_02: Long = 120000
     const val MINUTE_03: Long = 180000
