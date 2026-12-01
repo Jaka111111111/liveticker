@@ -125,6 +125,10 @@ fun MatchScreen(mvm: MainViewModel) {
             }
         }
 
+        if (loading) {
+            ProgressIndicator()
+        }
+
         SmallCursiveText("last updated: " + CalendarHelper().buildRelativeDayString(mvm.lastUpdated / 1000))
 
         LazyColumn(
@@ -155,9 +159,6 @@ fun MatchScreen(mvm: MainViewModel) {
             }
         }
 
-        if (loading) {
-            ProgressIndicator()
-        }
 
     }
 }
@@ -233,7 +234,10 @@ fun MatchOverview(matchData: MatchData, mainViewModel: MainViewModel) {
 
         MediumTextWhite(matchData.match.competition.name)
 
-        MediumTextWhite(matchData.match.division.name)
+        if (matchData.match.division.name != null) {
+            MediumTextWhite(matchData.match.division.name!!)
+        }
+
         MediumTextWhite(matchData.getDateStringFormatted())
 
         if (matchData.matchOnGoing()) {

@@ -153,7 +153,7 @@ data class Competition(
 @Serializable
 data class Division(
     val id: Int,
-    val name: String,
+    val name: String?,
     val skill_contrib: Int,
     val tier: Int
 )

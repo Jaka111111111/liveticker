@@ -134,25 +134,27 @@ class MatchStorageRepository(
 
     suspend fun updateMatches(matches: List<Match>) {
         var matchUpdatedCounter = 0
-        matches.forEach {
-            if (getMatch(it.id) != null) {
-                val changed = updateMatch(MatchData(match = it))
-                if (changed) {
+        try {
+            matches.forEach {
+                if (getMatch(it.id) != null) {
+                    val changed = updateMatch(MatchData(match = it))
+                    if (changed) {
+                        matchUpdatedCounter++
+                    }
+                } else {
+                    saveMatch(MatchData(match = it))
                     matchUpdatedCounter++
                 }
-            } else {
-                saveMatch(MatchData(match = it))
-                matchUpdatedCounter++
             }
         }
-
-        //debug slop
-        NotificationHelper.showDebugNotification(
-            context = context,
-            title = "$matchUpdatedCounter Matches wurden aktualisiert",
-            message = "hi",
-            notificationId = 1
-        )
+        catch (e: Exception) {
+            NotificationHelper.showDebugNotification(
+                context = context,
+                title = "Error while fetching matches from ETF2L",
+                message = e.message.toString(),
+                notificationId = 1
+            )
+        }
     }
 }
 
