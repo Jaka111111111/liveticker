@@ -22,7 +22,7 @@ class MatchData(
     val team2data: TeamData = TeamData(id = match.clan2.id),
     var selected: Boolean = false,
     var dateString: String = "",
-    var mapTiesAllowed: Boolean = true,
+    var mapTiesAllowed: Boolean = (bestOf % 2 == 0),
     var matchTiesAllowed: Boolean = true,
     var mapEndedReason: String = "",
     var mapsPlayed: Int = 0,
@@ -70,7 +70,7 @@ class MatchData(
 
     fun mapInfoStringBuilder(mapData: MapData = getLatestMap()) {
         if (mapData.logID == 0) {
-            mapData.infoString = "Looking for log for map " + mutableMapDataList.size + "..."
+            mapData.infoString = ""
         } else {
             val minutes = if (mapData.length / 60 < 10) {
                 "0"
@@ -119,11 +119,11 @@ class MatchData(
     fun matchInfoStringBuilder(): String {
         var matchInfo = ""
         if (matchState == MatchState.CANCELLED) {
-            matchInfo = "No log found 30 minutes after supposed match start.\nIM GIVING UP IDGAF"
+            matchInfo = "No log found 30 minutes after supposed match start."
         } else {
             mutableMapDataList.forEach {
                 mapInfoStringBuilder(it)
-                matchInfo += it.infoString
+                matchInfo = it.infoString + "\n" + matchInfo
             }
         }
         return matchInfo
@@ -255,7 +255,7 @@ class MatchData(
 
         buildNotification(context)
 
-        if (matchState == MatchState.STARTED) {
+        if (matchState != MatchState.ENDED || matchState != MatchState.CANCELLED) {
             mutableMapDataList.add(MapData())
         }
 

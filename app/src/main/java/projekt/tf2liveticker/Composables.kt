@@ -240,7 +240,7 @@ fun MatchOverview(matchData: MatchData, mainViewModel: MainViewModel) {
 
         MediumTextWhite(matchData.getDateStringFormatted())
 
-        if (matchData.matchOnGoing()) {
+        if (matchData.matchState != MatchState.WAITING) {
             MediumTextWhite(matchData.matchInfoStringBuilder())
         }
 

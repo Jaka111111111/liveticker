@@ -129,14 +129,14 @@ class MatchRepository {
                     + System.currentTimeMillis()
                     ) / 1000
         }
-        var mapsNeededToWin = 1
+        var bestOf = 1
         if (players.size == 4) {
-            mapsNeededToWin = players[3].toInt()
+            bestOf = players[3].toInt()
         }
 
         val m = Match(matchDataList.size, c1, c2, com, d, ms, "1",
             time)
-        val md = MatchData(m, bestOf = 1, mapsNeededToWin = mapsNeededToWin, team1data = TeamData(id = 0), team2data = TeamData(id = 1))
+        val md = MatchData(m, mapsNeededToWin = (bestOf / 2) + 1, bestOf = bestOf, team1data = TeamData(id = 0), team2data = TeamData(id = 1))
         md.selected = true
         md.team1data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[0]), ""))
         md.team2data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[1]), ""))
