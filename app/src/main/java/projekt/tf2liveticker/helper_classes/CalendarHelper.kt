@@ -24,9 +24,17 @@ class CalendarHelper {
     val relativeDayList = arrayOf("today at ", "yesterday at ", " days ago at ")
 
     fun getRelativeDay(timestamp: Long): String {
-        val day = (System.currentTimeMillis() / 1000 - timestamp) / 86400
-        if (day < 3) {
-            return relativeDayList[day.toInt()]
+        val sdf = DateTimeFormatter.ofPattern("D")
+
+        val timestampAsDayOfYear = sdf.withZone(ZoneId.systemDefault())
+            .format(Instant.ofEpochSecond(timestamp)).toInt()
+
+        val todayAsDayOfYear = sdf.withZone(ZoneId.systemDefault())
+            .format(Instant.ofEpochSecond(System.currentTimeMillis() / 1000)).toInt()
+
+        val day = todayAsDayOfYear - timestampAsDayOfYear
+        if (day < 2) {
+            return relativeDayList[day]
         }
         else {
             return day.toString() + relativeDayList[2]
