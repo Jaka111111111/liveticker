@@ -20,99 +20,6 @@ class MatchRepository {
 
     var appSettings: AppSettings = AppSettings()
 
-    suspend fun tryRandomCombination(matchData: MatchData): RecentLogResponse {
-        val list = matchData.getPlayerCombinationFromTeams()
-        Log.d("findLiveLog", "Spieler: ${list[0].name} ${list[0].steam?.id64}") //und ${list[1].name}")
-        return RetrofitLogInstance.log_api.getRecentLogs(list[0].steam?.id64) //+ "," + list[1].steam?.id64)
-    }
-
-    fun getPlayersFromLog(latest: LogResponse): List<Player> {
-        val players = latest.players.map { (steam3Id, stats) ->
-
-            Player(
-                steam3Id = steam3Id,
-                name = latest.names[steam3Id] ?: "Unknown",
-                team = stats.team,
-                kills = stats.kills,
-                deaths = stats.deaths,
-                assists = stats.assists,
-                damage = stats.dmg
-            )
-        }
-        return players
-    }
-
-    suspend fun findLiveLog(matchData: MatchData) {
-
-        if (matchData.mutableMapDataList.last().logID == 0) {
-
-            if (matchData.team1data.players.isEmpty() || matchData.team2data.players.isEmpty()) {
-                getParticipants(matchData)
-            }
-
-            val randomPlayerRequest = tryRandomCombination(matchData)
-
-            if (randomPlayerRequest.logs.isNotEmpty()) {
-                if (matchData.logIDNotInUse(randomPlayerRequest.logs.first().id)
-                    && randomPlayerRequest.logs.first().date >= matchData.match.time) {
-                    val latest =
-                        RetrofitLogInstance.log_api.getResults(randomPlayerRequest.logs.first().id)
-
-                    var relevantPlayerCounter = 0
-
-                    Log.d("findLiveLog", "Ausgewähltes Log: ${latest}")
-
-                    val players = getPlayersFromLog(latest)
-
-                    players.forEach { player -> //extrahieren!!
-                        val id = player.steam3Id
-
-                        matchData.team1data.players.forEach { //später ändern!!!!
-                            val steam = it.steam
-                            val s64 = steam?.id64
-                            val steam3 = s64?.toLong()
-                            if ("[U:1:${steam3?.minus(76561197960265728)}]" == id) {     //it.steam?.id3 == id) {
-                                if (player.team == "Red") { //case sensitive..
-                                    matchData.mutableMapDataList.last().redTeamID =
-                                        matchData.team1data.id
-                                    matchData.mutableMapDataList.last().blueTeamID =
-                                        matchData.team2data.id
-                                }
-                                relevantPlayerCounter++
-                                matchData.participatingPlayers.add(it)
-                            }
-                        }
-
-                        matchData.team2data.players.forEach {
-                            if ("[U:1:${
-                                    it.steam?.id64?.toLong()?.minus(76561197960265728)
-                                }]" == id
-                            ) { //it.steam?.id3 == id) {
-                                if (player.team == "Red") {
-                                    matchData.mutableMapDataList.last().redTeamID =
-                                        matchData.team2data.id
-                                    matchData.mutableMapDataList.last().blueTeamID =
-                                        matchData.team1data.id
-                                }
-                                relevantPlayerCounter++
-                                matchData.participatingPlayers.add(it)
-                            }
-                        }
-                    }
-
-                    Log.d("findLiveLog", "Relevante Spieler: ${relevantPlayerCounter}")
-
-                    if (relevantPlayerCounter >= 8
-                        ||
-                        relevantPlayerCounter == (matchData.team2data.players.size + matchData.team1data.players.size)
-                    ) {
-                        matchData.mutableMapDataList.last().logID = randomPlayerRequest.logs[0].id
-                        matchData.mutableMapDataList.last().name = randomPlayerRequest.logs[0].map
-                    }
-                }
-            }
-        }
-    }
 
     suspend fun refreshResultsDummy(context: Context, playerIDs: String) {
         val c1 = Clan("England", 0, "Placeholder")
@@ -136,7 +43,7 @@ class MatchRepository {
 
         val m = Match(matchDataList.size, c1, c2, com, d, ms, "1",
             time)
-        val md = MatchData(m, mapsNeededToWin = (bestOf / 2) + 1, bestOf = bestOf, team1data = TeamData(id = 0), team2data = TeamData(id = 1))
+        val md = MatchData(m, mapsNeededToWin = (bestOf / 2) + 1, bestOf = bestOf, team1data = TeamData(id = 0, tag = ""), team2data = TeamData(id = 1, tag = ""))
         md.selected = true
         md.team1data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[0]), ""))
         md.team2data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[1]), ""))
@@ -160,7 +67,7 @@ class MatchRepository {
                         matchData.matchState = MatchState.CANCELLED
                         matchData.buildNotification(context)
                     }
-                    findLiveLog(matchData)
+                    matchData.searchLiveLog()
                 }
                 if (latest.logID != 0 && latest.updateWorthy()) { //&& (System.currentTimeMillis() - latest.lastUpdated) > 30000) {
                     matchData.updateMapScore(context)
@@ -214,13 +121,5 @@ class MatchRepository {
         AlarmScheduler().scheduleMatchAlarm(context, matchTimeMillis, match.id)
     }
 
-    suspend fun getParticipants(matchData: MatchData) {
-
-        val team1 = RetrofitEtf2lInstance.etf2l_api.getTeam(id = matchData.match.clan1.id)
-        matchData.team1data.players = team1.team.players
-        val team2 = RetrofitEtf2lInstance.etf2l_api.getTeam(id = matchData.match.clan2.id)
-        matchData.team2data.players = team2.team.players
-
-    }
 
 }

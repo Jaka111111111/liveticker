@@ -62,7 +62,8 @@ data class MatchDataList(
 
 @Serializable data class TeamData(
     var id: Int = 0,
-    var players: List<PlayerLog> = emptyList()
+    var players: List<PlayerLog> = emptyList(),
+    var tag: String = ""
 )
 @Serializable
 data class MapData(
@@ -141,6 +142,7 @@ data class Team(
     val id: Int,
     val country: String?,
     val competitions: Map<String, Competition>,
+    var tag: String?,
     val players: List<PlayerLog>
 )
 @Serializable

@@ -42,25 +42,25 @@ class MainViewModel : ViewModel() {
         filteredMatchData = helpList
     }
 
-    fun getParticipants(matchData: MatchData) {
-        viewModelScope.launch {
-            loading = true
-            error = null
-
-            try {
-
-                repository.getParticipants(matchData)
-
-            } catch (e: Exception) {
-
-                error = e.message ?: "Unbekannter Fehler"
-
-            } finally {
-
-                loading = false
-            }
-        }
-    }
+//    fun getParticipants(matchData: MatchData) {
+//        viewModelScope.launch {
+//            loading = true
+//            error = null
+//
+//            try {
+//
+//                matchData.getParticipantsAndTags()
+//
+//            } catch (e: Exception) {
+//
+//                error = e.message ?: "Unbekannter Fehler"
+//
+//            } finally {
+//
+//                loading = false
+//            }
+//        }
+//    }
 
     fun refreshResultsDummy(context: Context, playerIDs: String) {
         viewModelScope.launch {

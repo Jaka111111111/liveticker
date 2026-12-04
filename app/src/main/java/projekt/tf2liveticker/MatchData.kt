@@ -6,9 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
+import projekt.tf2liveticker.api_callers.RetrofitEtf2lInstance
 import projekt.tf2liveticker.api_callers.RetrofitLogInstance
 import projekt.tf2liveticker.helper_classes.CalendarHelper
 import projekt.tf2liveticker.helper_classes.NotificationHelper
+import kotlin.compareTo
 import kotlin.random.Random
 
 @Serializable
@@ -139,6 +141,107 @@ class MatchData(
         }
     }
 
+    fun getPlayersFromLog(latest: LogResponse): List<Player> {
+        val players = latest.players.map { (steam3Id, stats) ->
+
+            Player(
+                steam3Id = steam3Id,
+                name = latest.names[steam3Id] ?: "Unknown",
+                team = stats.team,
+                kills = stats.kills,
+                deaths = stats.deaths,
+                assists = stats.assists,
+                damage = stats.dmg
+            )
+        }
+        return players
+    }
+
+    suspend fun searchLiveLog() {
+
+        if (mutableMapDataList.last().logID == 0) {
+
+            if (team1data.players.isEmpty() || team2data.players.isEmpty()) {
+                getParticipantsAndTags()
+            }
+
+            val randomPlayerRequest = tryRandomCombination()
+
+            if (randomPlayerRequest.logs.isNotEmpty()) {
+                if (logIDNotInUse(randomPlayerRequest.logs.first().id)
+                    && randomPlayerRequest.logs.first().date >= match.time) {
+                    val latest =
+                        RetrofitLogInstance.log_api.getResults(randomPlayerRequest.logs.first().id)
+
+                    val players = getPlayersFromLog(latest)
+
+                    if (isLiveLog(players)) {
+                        mutableMapDataList.last().logID = randomPlayerRequest.logs[0].id
+                        mutableMapDataList.last().name = randomPlayerRequest.logs[0].map
+                    }
+                }
+            }
+        }
+    }
+
+
+    suspend fun getParticipantsAndTags() {
+
+        val team1 = RetrofitEtf2lInstance.etf2l_api.getTeam(id = match.clan1.id)
+        team1data.players = team1.team.players
+        val team2 = RetrofitEtf2lInstance.etf2l_api.getTeam(id = match.clan2.id)
+        team2data.players = team2.team.players
+
+    }
+
+    suspend fun tryRandomCombination(): RecentLogResponse {
+        val list = getPlayerCombinationFromTeams()
+        Log.d("findLiveLog", "Spieler: ${list[0].name} ${list[0].steam?.id64}") //und ${list[1].name}")
+        return RetrofitLogInstance.log_api.getRecentLogs(list[0].steam?.id64) //+ "," + list[1].steam?.id64)
+    }
+
+    fun isLiveLog(players: List<Player>): Boolean {
+        var relevantPlayerCounter = 0
+        players.forEach { player -> //extrahieren!!
+            val id = player.steam3Id
+
+            team1data.players.forEach { //später ändern!!!!
+                val steam = it.steam
+                val s64 = steam?.id64
+                val steam3 = s64?.toLong()
+                if ("[U:1:${steam3?.minus(76561197960265728)}]" == id) {     //it.steam?.id3 == id) {
+                    if (player.team == "Red") { //case sensitive..
+                        mutableMapDataList.last().redTeamID =
+                            team1data.id
+                        mutableMapDataList.last().blueTeamID =
+                            team2data.id
+                    }
+                    relevantPlayerCounter++
+                    participatingPlayers.add(it)
+                }
+            }
+
+            team2data.players.forEach {
+                if ("[U:1:${
+                        it.steam?.id64?.toLong()?.minus(76561197960265728)
+                    }]" == id
+                ) { //it.steam?.id3 == id) {
+                    if (player.team == "Red") {
+                        mutableMapDataList.last().redTeamID =
+                            team2data.id
+                        mutableMapDataList.last().blueTeamID =
+                            team1data.id
+                    }
+                    relevantPlayerCounter++
+                    participatingPlayers.add(it)
+                }
+            }
+        }
+        return (relevantPlayerCounter >= 8 ||
+                relevantPlayerCounter == (team2data.players.size + team1data.players.size)
+                )
+    }
+
     suspend fun updateMapScore(context: Context) {
 
         val latestMap = getLatestMap()
@@ -200,9 +303,9 @@ class MatchData(
         NotificationHelper.showMatchNotification(
             context = context,
             title = if (matchState == MatchState.ENDED) {
-                "${match.clan1.name} vs ${match.clan2.name} concluded! \n $team1score - $team2score"
+                "${match.clan1.name} $team1score - $team2score ${match.clan2.name} concluded!"
             } else {
-                "${match.clan1.name} vs ${match.clan2.name} \n $team1score - $team2score"
+                "${match.clan1.name} $team1score - $team2score ${match.clan2.name}"
             },
             message = matchInfoStringBuilder(),
             notificationId = match.id,
@@ -284,10 +387,10 @@ class MatchData(
 
     fun containsFilter(filter: String): Boolean {
         return ((match.clan1.name + match.clan2.name
-                    + match.competition
-                    + match.division
-                    ).uppercase()
-                .contains(filter.uppercase())
-        )
+                + match.competition
+                + match.division
+                ).uppercase()
+            .contains(filter.uppercase())
+                )
     }
 }
