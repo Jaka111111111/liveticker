@@ -10,7 +10,6 @@ import projekt.tf2liveticker.api_callers.RetrofitEtf2lInstance
 import projekt.tf2liveticker.api_callers.RetrofitLogInstance
 import projekt.tf2liveticker.helper_classes.CalendarHelper
 import projekt.tf2liveticker.helper_classes.NotificationHelper
-import kotlin.compareTo
 import kotlin.random.Random
 
 @Serializable
@@ -182,6 +181,15 @@ class MatchData(
                 }
             }
         }
+    }
+
+    suspend fun didMatchReschedule(): Boolean {
+        val newTime = RetrofitEtf2lInstance.etf2l_api.getMatch(match.id).time
+        if (newTime != match.time) {
+            match.time = newTime
+            return true
+        }
+        return false
     }
 
 

@@ -118,7 +118,7 @@ class MatchRepository {
 //        if (matchTimeMillis < System.currentTimeMillis()) {
 //            matchTimeMillis = System.currentTimeMillis() + MilliSecondConverter.MINUTE_01
 //        }
-        AlarmScheduler().scheduleMatchAlarm(context, matchTimeMillis, match.id)
+        AlarmScheduler.scheduleMatchAlarm(context, matchTimeMillis, match.id)
     }
 
 

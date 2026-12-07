@@ -7,7 +7,11 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import projekt.tf2liveticker.helper_classes.NotificationHelper
+import java.util.concurrent.TimeUnit
 
 
 var initializedOnAppLaunch = false
@@ -15,11 +19,19 @@ var initializedOnAppLaunch = false
 val mvm = MainViewModel()
 
 class MainActivity : ComponentActivity() {
-
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+
+//        val request = OneTimeWorkRequestBuilder<MatchUpdateWorker>()
+//            .setInitialDelay(0, TimeUnit.MILLISECONDS) //DELAY
+//            .addTag("LiveTicker")
+//            .build()
+//
+//        WorkManager
+//            .getInstance(applicationContext)
+//            .enqueueUniqueWork("REFRESHMATCHES", ExistingWorkPolicy.REPLACE, request)
+
 
         //openAppSettings()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -87,12 +87,6 @@ class MatchForegroundService() : Service() {
                     e.message.toString(), 2
                 )
             } finally {
-//                if (matchesToUpdate.isNotEmpty()) {
-//                    AlarmScheduler().scheduleForegroundWakeup(
-//                        applicationContext,
-//                        System.currentTimeMillis() + MinuteToMS.MINUTE_01
-//                    )
-//                }
                 ListenableWorker.Result.success()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf(startId)

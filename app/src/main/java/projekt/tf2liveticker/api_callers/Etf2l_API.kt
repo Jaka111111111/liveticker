@@ -1,5 +1,6 @@
 package projekt.tf2liveticker.api_callers
 
+import projekt.tf2liveticker.Match
 import projekt.tf2liveticker.MatchesResponse
 import projekt.tf2liveticker.TeamResponse
 import retrofit2.http.GET
@@ -11,6 +12,8 @@ interface Etf2l_API {
     suspend fun getMatches(@Query("page") page: Int
     ): MatchesResponse //
 
+    @GET("matches/{id}")
+    suspend fun getMatch(@Path("id") id: Int): Match
 
     @GET("team/{id}")
     suspend fun getTeam(@Path("id") id: Int): TeamResponse //

@@ -76,6 +76,18 @@ class MatchStorageRepository(
         return d.MatchData
     }
 
+    suspend fun getSelectedMatches(): ArrayList<MatchData> {
+        val d = context.matchDataStore.data.first()
+        var selectedMatches = ArrayList<MatchData>()
+        d.MatchData.forEach { currentData ->
+            if (currentData.selected)
+            {
+                selectedMatches.add(currentData)
+            }
+        }
+        return selectedMatches
+    }
+
     suspend fun getActiveMatches(): ArrayList<MatchData> {
         val d = context.matchDataStore.data.first()
         var activeMatches = ArrayList<MatchData>()

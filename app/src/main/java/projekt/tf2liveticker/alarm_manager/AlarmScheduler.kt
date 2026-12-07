@@ -9,7 +9,7 @@ import android.util.Log
 import androidx.annotation.RequiresPermission
 
 
-class AlarmScheduler {
+object AlarmScheduler {
     @SuppressLint("ScheduleExactAlarm")
     @RequiresPermission(value = "android.permission.SCHEDULE_EXACT_ALARM", conditional = true)
     fun scheduleMatchAlarm(context: Context, triggerAtMillis: Long, matchID: Int) {
