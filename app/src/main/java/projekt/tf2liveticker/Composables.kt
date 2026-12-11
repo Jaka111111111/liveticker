@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import projekt.tf2liveticker.helper_classes.CalendarHelper
 import projekt.tf2liveticker.helper_classes.ComposableColors
+import projekt.tf2liveticker.helper_classes.MatchState
 
 @Composable
 fun ProgressIndicator() {

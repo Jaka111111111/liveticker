@@ -5,10 +5,17 @@ import android.content.Context
 import android.util.Log
 import projekt.tf2liveticker.alarm_manager.AlarmScheduler
 import projekt.tf2liveticker.api_callers.RetrofitEtf2lInstance
-import projekt.tf2liveticker.api_callers.RetrofitLogInstance
+import projekt.tf2liveticker.helper_classes.AppSettings
+import projekt.tf2liveticker.helper_classes.Clan
+import projekt.tf2liveticker.helper_classes.Competition
+import projekt.tf2liveticker.helper_classes.Division
+import projekt.tf2liveticker.helper_classes.Match
+import projekt.tf2liveticker.helper_classes.MatchState
+import projekt.tf2liveticker.helper_classes.MilliSecondConverter
 import projekt.tf2liveticker.helper_classes.NotificationHelper
-import kotlin.collections.component1
-import kotlin.collections.component2
+import projekt.tf2liveticker.helper_classes.PlayerLog
+import projekt.tf2liveticker.helper_classes.PlayerSteam
+import projekt.tf2liveticker.helper_classes.TeamData
 
 class MatchRepository {
 
@@ -41,12 +48,36 @@ class MatchRepository {
             bestOf = players[3].toInt()
         }
 
-        val m = Match(matchDataList.size, c1, c2, com, d, ms, "1",
-            time)
-        val md = MatchData(m, mapsNeededToWin = (bestOf / 2) + 1, bestOf = bestOf, team1data = TeamData(id = 0, tag = ""), team2data = TeamData(id = 1, tag = ""))
+        val m = Match(
+            matchDataList.size, c1, c2, com, d, ms, "1",
+            time
+        )
+        val md = MatchData(m, mapsNeededToWin = (bestOf / 2) + 1, bestOf = bestOf, team1data = TeamData(
+            id = 0,
+            tag = ""
+        ), team2data = TeamData(id = 1, tag = "")
+        )
         md.selected = true
-        md.team1data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[0]), ""))
-        md.team2data.players = mutableListOf<PlayerLog>(PlayerLog("", 0, "", "", PlayerSteam("", "", "", players[1]), ""))
+        md.team1data.players = mutableListOf<PlayerLog>(
+            PlayerLog(
+                "",
+                0,
+                "",
+                "",
+                PlayerSteam("", "", "", players[0]),
+                ""
+            )
+        )
+        md.team2data.players = mutableListOf<PlayerLog>(
+            PlayerLog(
+                "",
+                0,
+                "",
+                "",
+                PlayerSteam("", "", "", players[1]),
+                ""
+            )
+        )
         this.matchDataList += md
         val storageRepository =
             MatchStorageRepository(context)

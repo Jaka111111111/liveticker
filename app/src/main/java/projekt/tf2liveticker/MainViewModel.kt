@@ -8,7 +8,15 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import projekt.tf2liveticker.helper_classes.AppSettings
+import projekt.tf2liveticker.helper_classes.Clan
+import projekt.tf2liveticker.helper_classes.Competition
+import projekt.tf2liveticker.helper_classes.Division
+import projekt.tf2liveticker.helper_classes.Match
+import projekt.tf2liveticker.helper_classes.MilliSecondConverter
 import projekt.tf2liveticker.helper_classes.NotificationHelper
+import projekt.tf2liveticker.helper_classes.PlayerLog
+import projekt.tf2liveticker.helper_classes.PlayerSteam
 import kotlin.collections.List
 
 class MainViewModel : ViewModel() {

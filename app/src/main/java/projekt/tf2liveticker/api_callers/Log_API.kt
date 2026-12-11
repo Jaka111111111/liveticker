@@ -1,7 +1,7 @@
 package projekt.tf2liveticker.api_callers
 
-import projekt.tf2liveticker.LogResponse
-import projekt.tf2liveticker.RecentLogResponse
+import projekt.tf2liveticker.helper_classes.LogResponse
+import projekt.tf2liveticker.helper_classes.RecentLogResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query

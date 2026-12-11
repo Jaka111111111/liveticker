@@ -23,14 +23,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
 
-//        val request = OneTimeWorkRequestBuilder<MatchUpdateWorker>()
-//            .setInitialDelay(0, TimeUnit.MILLISECONDS) //DELAY
-//            .addTag("LiveTicker")
-//            .build()
-//
-//        WorkManager
-//            .getInstance(applicationContext)
-//            .enqueueUniqueWork("REFRESHMATCHES", ExistingWorkPolicy.REPLACE, request)
+        val request = OneTimeWorkRequestBuilder<MatchUpdateWorker>()
+            .setInitialDelay(0, TimeUnit.MILLISECONDS) //DELAY
+            .addTag("LiveTicker")
+            .build()
+
+        WorkManager
+            .getInstance(applicationContext)
+            .enqueueUniqueWork("REFRESHMATCHES", ExistingWorkPolicy.REPLACE, request)
 
 
         //openAppSettings()

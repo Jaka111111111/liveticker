@@ -1,6 +1,7 @@
-package projekt.tf2liveticker
+package projekt.tf2liveticker.helper_classes
 
 import kotlinx.serialization.Serializable
+import projekt.tf2liveticker.MatchData
 import kotlin.Int
 
 object MilliSecondConverter {

@@ -1,8 +1,8 @@
 package projekt.tf2liveticker.api_callers
 
-import projekt.tf2liveticker.Match
-import projekt.tf2liveticker.MatchesResponse
-import projekt.tf2liveticker.TeamResponse
+import projekt.tf2liveticker.helper_classes.Match
+import projekt.tf2liveticker.helper_classes.MatchesResponse
+import projekt.tf2liveticker.helper_classes.TeamResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query

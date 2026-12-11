@@ -9,7 +9,17 @@ import kotlinx.serialization.Serializable
 import projekt.tf2liveticker.api_callers.RetrofitEtf2lInstance
 import projekt.tf2liveticker.api_callers.RetrofitLogInstance
 import projekt.tf2liveticker.helper_classes.CalendarHelper
+import projekt.tf2liveticker.helper_classes.GameMode
+import projekt.tf2liveticker.helper_classes.LogResponse
+import projekt.tf2liveticker.helper_classes.MapData
+import projekt.tf2liveticker.helper_classes.Match
+import projekt.tf2liveticker.helper_classes.MatchState
+import projekt.tf2liveticker.helper_classes.MilliSecondConverter
 import projekt.tf2liveticker.helper_classes.NotificationHelper
+import projekt.tf2liveticker.helper_classes.Player
+import projekt.tf2liveticker.helper_classes.PlayerLog
+import projekt.tf2liveticker.helper_classes.RecentLogResponse
+import projekt.tf2liveticker.helper_classes.TeamData
 import kotlin.random.Random
 
 @Serializable
